@@ -1,6 +1,6 @@
 # Proposed project licensing — private review draft
 
-Status: **proposal only; no license is granted by this document.** Do not treat this repository or its artifacts as licensed under The Unlicense until the rights-holder review is complete and the developer adopts the final license for the cleared files.
+Status: **historical licensing proposal and outstanding scope review.** The public distribution copy now contains the standard [Unlicense text](../LICENSE). Its intended scope is limited to project-owned material for which rights holders can lawfully grant permission; it does not cover third-party or unresolved material. This document itself grants no license and does not establish rights clearance. The remaining steps below are retained as review requirements.
 
 ## Proposed license
 

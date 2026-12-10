@@ -259,7 +259,7 @@ static void refresh_neural_availability(HWND w){
  EnableWindow(GetDlgItem(w,2315),testable&&!neuralDiagnostic.process);
 }
 static void open_neural_downloads(HWND w){
- auto result=ShellExecuteW(w,L"open",L"https://github.com/Ed-hdg/foo_channel_mixer_ex#optional-neural-worker",nullptr,nullptr,SW_SHOWNORMAL);
+ auto result=ShellExecuteW(w,L"open",L"https://github.com/Ed-hdg/foobar_channel_mixer_ex#optional-neural-worker",nullptr,nullptr,SW_SHOWNORMAL);
  if(reinterpret_cast<INT_PTR>(result)<=32)MessageBoxW(w,L"Could not open the Neural Extension information page.",L"Neural Extension",MB_OK|MB_ICONERROR);
 }
 static void start_neural_diagnostic(HWND w, bool neuralSelected){

@@ -36,4 +36,4 @@ The current development installer downloads PyTorch, torchaudio, Demucs, NumPy, 
 
 ## Project license
 
-The Unlicense has been selected for cleared project-owned material in [LICENSE_PROPOSAL.md](LICENSE_PROPOSAL.md). This draft grants no license; final adoption remains pending. Do not make source or binary artifacts public or add a project license until the outstanding rights questions are resolved. A release of the conventional x86 DSP alone does not remove the provenance blocker. This document records an engineering review, not a legal opinion.
+The public distribution copy includes [The Unlicense](../LICENSE), intended only for project-owned material for which the relevant rights holders can lawfully grant the permissions. The license does not cover third-party or unresolved material. The historical [licensing proposal](LICENSE_PROPOSAL.md) records the outstanding rights and scope review; adding LICENSE does not establish ownership or redistribution clearance. Preserve all applicable third-party notices. A release of the conventional x86 DSP alone does not remove the provenance blocker. This document records an engineering review, not a legal opinion.
