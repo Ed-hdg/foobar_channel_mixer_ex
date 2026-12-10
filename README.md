@@ -101,7 +101,7 @@ Portable C++ regression tests and MSVC x86 builds run in GitHub Actions. The int
 
 ## Credits
 
-Project initiated, directed and tested by Ed Delgado. Special thanks to Skipyrich, original author of Channel Mixer (`foo_channel_mixer`) and Matrix Mixer (`foo_dsp_mm`), and their contributors. The functionality and concepts of these components inspired this project.
+Project initiated, directed and tested by Ed. Special thanks to Skipyrich, original author of Channel Mixer (`foo_channel_mixer`) and Matrix Mixer (`foo_dsp_mm`), and their contributors. The functionality and concepts of these components inspired this project.
 
 Developed with the assistance of OpenAI ChatGPT (design, implementation, debugging and refinement).
 
