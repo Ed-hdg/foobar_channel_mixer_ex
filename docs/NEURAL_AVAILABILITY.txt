@@ -1,0 +1,17 @@
+Channel Mixer Extended 0.9.3b - Neural Extension availability
+Extract over the project root, overwrite all files, run BUILD_X86_v145.cmd.
+Complete local component source, based on 0.9.3a complete build fix. Existing SDK and project files remain intact.
+
+Engine now shows Neural Extension (optional) with every engine, including Hybrid.
+Checks %LOCALAPPDATA%\CMXNeural\worker_path.txt, registered absolute path,
+.venv\Scripts\python.exe and bridge_worker.py. The same check is used at Worker startup.
+Refresh on entering Engine or by clicking Refresh; no Python process is launched by this check.
+Installation detected means files were found, not that CUDA, imports or models work.
+Existing Neural playback status, inference time and buffer indicators remain unchanged.
+No automatic engine switch, no preset schema change, no DSP algorithm change.
+The component credits and version history are unchanged; version identifier is 0.9.3b.
+
+Portable C++20 tests: 17 availability, 150 cleanup, 29 factory, 624 Quad reference,
+61 Neural Quad, 6 streaming, meter sync and Matrix/filter tests passed.
+Windows MSVC compilation and real dialog rendering still require verification.
+Tests are standalone; do not add them to the DLL project build list.
