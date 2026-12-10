@@ -87,11 +87,11 @@ The optional extension enables AI-powered 4/6-stem instrument separation, Instru
 
 ### Experimental beta download
 
-**Security notice:** This legacy development beta uses PyTorch 2.5.1, affected by [CVE-2025-32434](https://github.com/pytorch/pytorch/security/advisories/GHSA-53q9-r3pm-6pq6). It is not security-cleared or recommended for ordinary use. The artifact is provided for informed experimental evaluation only. Prefer an isolated test environment, avoid untrusted model files, and do not assume these precautions eliminate the vulnerability. A dependency and model-loading security update is in development.
+**Security notice:** This legacy development beta uses PyTorch 2.5.1, affected by [CVE-2025-32434](https://github.com/pytorch/pytorch/security/advisories/GHSA-53q9-r3pm-6pq6). It is not security-cleared or recommended for ordinary use. The beta package is provided for informed experimental evaluation only. Prefer an isolated test environment, avoid untrusted model files, and do not assume these precautions eliminate the vulnerability. A dependency and model-loading security update is in development.
 
-**[CMX Neural Extension 0.9.4b — experimental GitHub Actions artifact](https://github.com/Ed-hdg/foo_channel_mixer_ex/actions/runs/48467531676/artifacts/16364401905)**
+**[CMX Neural Extension 0.9.4b — experimental beta download](https://github.com/Ed-hdg/foo_channel_mixer_ex/releases/download/v1.0/CMX_Neural_Extension_0.9.4b.zip)**
 
-GitHub sign-in may be required. This temporary artifact expires on 2026-12-17 at 03:52 UTC. It is not a permanent GitHub Release asset. See the [extension development guide](neural/README.md) for its installation and management documentation. Existing compatible Workers do not need to be reinstalled.
+The ZIP is now attached to the v1.0 GitHub Release and is not subject to the temporary Actions artifact expiration. See the [extension development guide](neural/README.md) for its installation and management documentation. Existing compatible Workers do not need to be reinstalled.
 
 Feedback about compatibility, processing performance and reproducible issues is welcome through [GitHub Issues](https://github.com/Ed-hdg/foo_channel_mixer_ex/issues). Do not upload personal paths, private audio or unsanitized logs.
 
@@ -101,17 +101,15 @@ Portable C++ regression tests and MSVC x86 builds run in GitHub Actions. The int
 
 ## Credits
 
-Project initiated, directed and tested by Ed Delgado. Special thanks to Channel Mixer (`foo_channel_mixer`), Matrix Mixer (`foo_dsp_mm`), their original author Skipy Rich and contributors for the foundation and inspiration.
+Project initiated, directed and tested by Ed Delgado. Special thanks to Skipyrich, original author of Channel Mixer (`foo_channel_mixer`) and Matrix Mixer (`foo_dsp_mm`), and their contributors. The functionality and concepts of these components inspired this project.
 
 Developed with the assistance of OpenAI ChatGPT (design, implementation, debugging and refinement).
 
 ## Code origin and acknowledgments
 
-Channel Mixer Extended is a new C++ implementation inspired by Channel Mixer (`foo_channel_mixer`) and Matrix Mixer (`foo_dsp_mm`), originally developed by Skipyrich. It introduces additional DSP architecture, spectral processing, height-channel generation, neural audio separation and an interactive user interface.
+Channel Mixer Extended is a C++ implementation inspired by the functionality and concepts of Channel Mixer (`foo_channel_mixer`) and Matrix Mixer (`foo_dsp_mm`), originally developed by Skipyrich. It introduces additional DSP architecture, spectral processing, height-channel generation, neural audio separation and an interactive user interface.
 
 Early development included examination of the original Channel Mixer binary. A limited comparative technical review found no evidence of directly copied proprietary DSP code. The review did not have access to the original C++ source or Matrix Mixer binary; it does not establish independent authorship of every routine or legal clearance. See the [technical provenance review](docs/MIXER_PROVENANCE_AUDIT.md).
-
-If Skipyrich or another legitimate rights holder raises an intellectual property concern, please contact Ed Delgado through [the repository](https://github.com/Ed-hdg/foo_channel_mixer_ex). Distribution of affected material will be suspended while the concern is reviewed, and the material will be modified or removed as appropriate. This notice does not replace any required permission or license.
 
 ## License status
 

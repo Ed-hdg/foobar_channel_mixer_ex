@@ -1,0 +1,7 @@
+PASS matrix mono, antiphase, left only
+PASS adaptive center rejects hard-panned signal
+PASS LR12 crossover: -6.02 dB each, unity summed magnitude at cutoff
+PASS LR24 crossover: -6.02 dB each, unity summed magnitude at cutoff
+PASS sub addition preserves front
+PASS bass redirect sums low bands
+PASS finite output at 44.1/48/96/192 kHz

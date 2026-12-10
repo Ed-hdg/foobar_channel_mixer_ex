@@ -1,0 +1,71 @@
+name: Neural installer tests and package
+
+on:
+  push:
+    branches: [main, 'feature/neural-installer', 'feature/neural-management']
+    paths: ['neural/**', '.github/workflows/neural-installer.yml', 'docs/THIRD_PARTY.md']
+  pull_request:
+    branches: [main]
+    paths: ['neural/**', '.github/workflows/neural-installer.yml', 'docs/THIRD_PARTY.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer-tests:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install test dependency only
+        run: python -m pip install numpy==1.26.4
+      - name: Test registration and mock bridge
+        working-directory: neural
+        run: python -m unittest -v test_installer.py test_management.py
+      - name: Check PowerShell syntax
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'neural/setup_neural.ps1').Path, [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { $errors | Format-List; throw 'PowerShell parse errors' }
+  package:
+    # Legacy experimental installer contains a known vulnerable dependency.
+    # Keep automatic installer artifacts restricted to private development.
+    if: ${{ github.event.repository.private == true }}
+    needs: installer-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package scripts only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/stage
+          cp neural/{INSTALL.cmd,MANAGE.cmd,REGISTER.cmd,setup_neural.ps1,setup_neural.py,manage_neural.py,diagnose.py,bridge_worker.py,worker.py,register_neural_worker.py,README.md} dist/stage/
+          cp docs/THIRD_PARTY.md dist/stage/
+          (cd dist/stage && zip -q ../CMX_Neural_Extension_0.9.4b.zip *)
+          (cd dist && sha256sum CMX_Neural_Extension_0.9.4b.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmx-neural-extension-0.9.4b
+          path: |
+            dist/CMX_Neural_Extension_0.9.4b.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

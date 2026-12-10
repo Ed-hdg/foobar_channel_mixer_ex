@@ -1,0 +1,86 @@
+name: Private publication audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/x86-preparation']
+    paths: ['.github/workflows/publication-audit.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  history-screen:
+    if: ${{ github.event.repository.private == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Screen reachable Git history without printing secret values
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import re, subprocess, collections
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          commits = git('rev-list', '--all').splitlines()
+          paths = collections.defaultdict(set)
+          for commit in commits:
+              for item in git('ls-tree', '-r', '-z', commit.decode()).split(b'\0'):
+                  if not item:
+                      continue
+                  meta, path = item.split(b'\t', 1)
+                  mode, kind, oid = meta.split()
+                  if kind == b'blob':
+                      paths[oid.decode()].add(path.decode('utf-8', 'replace'))
+          allowed_libs = {
+              'SDK/foobar2000/shared/shared-ARM64EC.lib',
+              'SDK/foobar2000/shared/shared-Win32.lib',
+              'SDK/foobar2000/shared/shared-x64.lib'
+          }
+          extensions = re.compile(r'\.(dll|exe|lib|zip|7z|rar|tar|gz|pdb|obj|binlog|log|dmp|mp3|flac|wav|m4a|ogg|th|pt|pth|onnx|pem|key|p12|pfx|user|suo|db|sqlite|fb2k-component)$', re.I)
+          directories = re.compile(r'(^|/)(\.venv|\.vs|__pycache__|dist|credentials|secrets|debug|release)(/|$)', re.I)
+          sensitive_names = re.compile(r'(^|/)(\.env(\..*)?|worker_path\.txt|id_rsa|id_ed25519|credentials\.json)$', re.I)
+          patterns = {
+              'GitHub token format': re.compile(rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})'),
+              'AWS access key format': re.compile(rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b'),
+              'Private key marker': re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----'),
+              'Possible API key format': re.compile(rb'\bsk-(?:proj-)?[A-Za-z0-9_-]{30,}\b'),
+              'Windows user path': re.compile(rb'[A-Za-z]:[\\/]+Users[\\/]+[^\\/\r\n" ]+', re.I),
+              'Unix home path': re.compile(rb'/home/[A-Za-z0-9_.-]+/'),
+          }
+          file_hits, text_hits = set(), set()
+          skipped = 0
+          for oid, names in paths.items():
+              for name in names:
+                  if name not in allowed_libs and (extensions.search(name) or directories.search(name) or sensitive_names.search(name)):
+                      file_hits.add(name)
+              size = int(git('cat-file', '-s', oid))
+              if size > 5 * 1024 * 1024:
+                  skipped += 1
+                  file_hits.update(names)
+                  continue
+              data = git('cat-file', 'blob', oid)
+              if b'\0' in data[:8192]:
+                  if data.startswith((b'MZ', b'PK\x03\x04', b'\x7fELF')):
+                      file_hits.update(names - allowed_libs)
+                  continue
+              for label, pattern in patterns.items():
+                  if pattern.search(data):
+                      for name in names:
+                          text_hits.add((label, name, oid[:12]))
+          print(f'Reachable commits: {len(commits)}; unique blobs: {len(paths)}; unique paths: {len(set().union(*paths.values()))}')
+          print(f'Large blobs not text-scanned: {skipped}')
+          print(f'File candidates: {len(file_hits)}; text candidates: {len(text_hits)}')
+          for name in sorted(file_hits):
+              print('REVIEW FILE:', name)
+          for label, name, oid in sorted(text_hits):
+              print('REVIEW TEXT:', label, name, oid)
+          print('Review candidates manually. Pattern screening is not a guarantee; screenshots, release assets, PR-only refs, server-retained objects, artifacts and untracked files require separate review.')
+          if file_hits or text_hits:
+              print('::warning::Publication review candidates found; do not change visibility before disposition.')
+          PY

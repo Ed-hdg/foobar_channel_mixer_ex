@@ -1,0 +1,160 @@
+name: Build and test (Windows x86)
+
+on:
+  push:
+    branches: [main, 'ci/windows-x86', 'release/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cmx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-tests:
+    name: Portable C++20 regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and run regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd SDK/foobar2000/foo_channel_mixer_ex
+          mkdir -p "$RUNNER_TEMP/cmx-tests"
+          tests=(tests.cpp tests_factory_default.cpp tests_neural_availability.cpp tests_neural_quad.cpp tests_playback_meter_sync.cpp tests_quad_reference.cpp tests_quad_stream.cpp tests_release_cleanup.cpp)
+          for source in "${tests[@]}"; do
+            name="${source%.cpp}"
+            echo "::group::$name"
+            g++ -std=c++20 -O2 -pthread "$source" -o "$RUNNER_TEMP/cmx-tests/$name"
+            "$RUNNER_TEMP/cmx-tests/$name"
+            echo "::endgroup::"
+          done
+
+  sanitizer-tests:
+    name: Portable memory and undefined behavior checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run regression suites with ASan and UBSan
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          cd SDK/foobar2000/foo_channel_mixer_ex
+          mkdir -p "$RUNNER_TEMP/cmx-sanitizers"
+          tests=(tests.cpp tests_factory_default.cpp tests_neural_availability.cpp tests_neural_quad.cpp tests_playback_meter_sync.cpp tests_quad_reference.cpp tests_quad_stream.cpp tests_release_cleanup.cpp)
+          for source in "${tests[@]}"; do
+            name="${source%.cpp}"
+            echo "::group::$name"
+            g++ -std=c++20 -O1 -g -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie "$source" -o "$RUNNER_TEMP/cmx-sanitizers/$name"
+            "$RUNNER_TEMP/cmx-sanitizers/$name"
+            echo "::endgroup::"
+          done
+
+  windows-x86:
+    name: MSVC v145 Release x86
+    needs: [portable-tests, sanitizer-tests]
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Prepare WTL headers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & {
+            # Official WTL Git revision for the March 2026 update.
+            $revision = '011be908a1122e7bc9fd1106ecc48f22f5f86f00'
+            $folder = Join-Path $env:RUNNER_TEMP 'wtl-source'
+            $env:GIT_TERMINAL_PROMPT = '0'
+            & git init $folder
+            if ($LASTEXITCODE -ne 0) { throw 'WTL git init failed.' }
+            & git -C $folder fetch --depth=1 https://git.code.sf.net/p/wtl/git $revision
+            if ($LASTEXITCODE -ne 0) { throw 'WTL upstream fetch failed.' }
+            & git -C $folder checkout --detach FETCH_HEAD
+            if ($LASTEXITCODE -ne 0) { throw 'WTL checkout failed.' }
+            $actual = (& git -C $folder rev-parse HEAD).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actual -ne $revision) { throw "Unexpected WTL revision: $actual" }
+            $include = Join-Path $folder 'Include'
+            if (-not (Test-Path (Join-Path $include 'atlapp.h'))) { throw 'WTL headers missing from pinned revision.' }
+            Copy-Item -Path (Join-Path $include '*.h') -Destination 'SDK'
+            # Retain actual license files and copyright notices from the pinned source.
+            $notices = Join-Path $env:RUNNER_TEMP 'wtl-notices'
+            New-Item -ItemType Directory -Force -Path $notices | Out-Null
+            $licensePaths = @(& git -C $folder ls-files | Where-Object { $_ -match '(?i)(^|/)(ms[-_ ]?pl|cpl|license|licence|copying|notice)([-_.a-z0-9 ]*)$' })
+            if ($LASTEXITCODE -ne 0 -or $licensePaths.Count -eq 0) { throw 'Pinned WTL license files were not found; inspect upstream tree.' }
+            foreach ($relative in $licensePaths) {
+              $name = $relative -replace '[/\\]', '_'
+              Copy-Item -LiteralPath (Join-Path $folder $relative) -Destination (Join-Path $notices $name)
+            }
+            $headers = Get-ChildItem -LiteralPath $include -Filter '*.h' -File
+            $copyright = foreach ($header in $headers) {
+              "=== $($header.Name) ==="
+              Get-Content -LiteralPath $header.FullName -TotalCount 40
+              ''
+            }
+            $copyright | Set-Content -Encoding utf8 (Join-Path $notices 'header-notices.txt')
+            "Upstream: https://git.code.sf.net/p/wtl/git`nRevision: $actual" | Set-Content -Encoding ascii (Join-Path $notices 'revision.txt')
+            Get-ChildItem -LiteralPath $notices -File | ForEach-Object { Write-Host "WTL notice: $($_.Name)" }
+          }
+          if (-not (Test-Path 'SDK/atlapp.h')) { throw 'WTL headers are missing.' }
+          if (-not (Test-Path 'SDK/foobar2000/shared/shared-Win32.lib')) { throw 'Required x86 SDK import library is missing.' }
+
+      - name: Build component with MSBuild
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $msbuild = & $vswhere -latest -version '[18.0,19.0)' -products '*' -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'MSBuild/**/Bin/MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'Visual Studio 2026 MSBuild was not found.' }
+          & $msbuild 'SDK/foobar2000/foo_channel_mixer_ex/foo_channel_mixer_ex.sln' /m /t:Rebuild /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v145 /fl '/flp:logfile=build.log;verbosity=normal' /bl:build.binlog
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed: $LASTEXITCODE" }
+          if (-not (Test-Path 'SDK/foobar2000/foo_channel_mixer_ex/Release/foo_channel_mixer_ex.dll')) { throw 'Expected component DLL is missing.' }
+
+      - name: Package x86 component
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./package_x86.ps1 -WtlNoticeDirectory (Join-Path $env:RUNNER_TEMP 'wtl-notices')
+          $package = 'dist/foo_channel_mixer_ex.fb2k-component'
+          if (-not (Test-Path $package)) { throw 'Package missing.' }
+          $hash = (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  foo_channel_mixer_ex.fb2k-component" | Set-Content -Encoding ascii 'dist/SHA256SUMS.txt'
+
+      - name: Upload private development artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-mixer-ex-x86
+          path: |
+            dist/foo_channel_mixer_ex.fb2k-component
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86-build-logs
+          path: |
+            build.log
+            build.binlog
+            ${{ runner.temp }}/wtl-notices/
+          if-no-files-found: warn
+          retention-days: 7
