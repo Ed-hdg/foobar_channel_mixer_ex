@@ -62,7 +62,7 @@ CMX generates ten-channel PCM (5.1.4); it is not a Dolby Atmos encoder and does 
 
 ## User guide
 
-See the [English user guide](docs/USER_GUIDE.md) for setup, engine selection, speaker mapping, parameters, presets and troubleshooting. The guide is a development draft; final release validation is pending.
+See the [English user guide](docs/USER_GUIDE.md) for setup, engine selection, speaker mapping, parameters, presets and troubleshooting. The guide covers the v1.0 beta; screenshots illustrate earlier development builds and further validation is pending.
 
 ## Build from source
 
@@ -92,6 +92,8 @@ The optional extension enables AI-powered 4/6-stem instrument separation, Instru
 **[CMX Neural Extension 0.9.4b — experimental beta download](https://github.com/Ed-hdg/foobar_channel_mixer_ex/releases/download/Beta-1/CMX_Neural_Extension_0.9.4b.zip)**
 
 The ZIP is now attached to the v1.0 GitHub Release and is not subject to the temporary Actions artifact expiration. See the [extension development guide](neural/README.md) for its installation and management documentation. Existing compatible Workers do not need to be reinstalled.
+
+The currently attached component was built before the repository move. Its **Get extension...** button may still open the former repository; use the download link above instead. The current source points to this repository. A rebuilt component is needed for the button change to reach the release binary.
 
 Feedback about compatibility, processing performance and reproducible issues is welcome through [GitHub Issues](https://github.com/Ed-hdg/foobar_channel_mixer_ex/issues). Do not upload personal paths, private audio or unsanitized logs.
 
