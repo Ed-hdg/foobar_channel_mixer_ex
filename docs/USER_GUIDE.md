@@ -1,8 +1,8 @@
 # Channel Mixer Extended — User Guide
 
-**Windows x86 • Development draft for the first public release**
+**Windows x86 • v1.0 Beta**
 
-Project initiated, directed and tested by Ed Delgado. This guide describes the private x86 preparation branch (component version 1.0 (private validation build)), which incorporates the Engine controls from v0.9.4a. The real interface screenshots are from version 0.9.4a. They show example settings, not factory defaults, and do not establish a successful CUDA diagnostic. The v1.0 build remains private pending final validation and distribution clearance.
+Project initiated, directed and tested by Ed Delgado. This guide describes the v1.0 beta, which incorporates the Engine controls from v0.9.4a. The real interface screenshots are from version 0.9.4a. They show example settings, not factory defaults, and do not establish a successful CUDA diagnostic. The beta is publicly visible; remaining validation and distribution rights review are documented in the repository.
 
 ## 1. Requirements and installation
 
@@ -10,9 +10,9 @@ Project initiated, directed and tested by Ed Delgado. This guide describes the p
 - A compatible multichannel output device and speaker system for surround playback.
 - For 5.1.4 playback with the documented Windows spatial audio setup, install [Spatial Audio Output (foo_out_spatial)](https://www.foobar2000.org/components/view/foo_out_spatial) by Case separately. Enable the supported Windows spatial format for the HDMI endpoint (e.g. Dolby Atmos for home theater) and choose the corresponding Spatial Audio Output device in foobar2000.
 - Matrix, Spectral FFT and Hybrid require no CUDA GPU, Python or Neural Extension.
-- Neural is optional and experimental. It requires a compatible **NVIDIA CUDA GPU**, compatible driver, and separate external 64-bit Python Worker. The current implementation has no CPU-only or AMD/Intel GPU inference backend. No universal minimum GPU or VRAM requirement has been established. The development installer is not recommended for public use pending security review.
+- Neural is optional and experimental. It requires a compatible **NVIDIA CUDA GPU**, compatible driver, and separate external 64-bit Python Worker. The current implementation has no CPU-only or AMD/Intel GPU inference backend. No universal minimum GPU or VRAM requirement has been established. The legacy beta installer has a known vulnerable PyTorch dependency; see the [Neural security notice](https://github.com/Ed-hdg/foobar_channel_mixer_ex#optional-neural-worker) before considering experimental evaluation. It is not recommended for ordinary use.
 
-Install the tested .fb2k-component using **Preferences > Components > Install**, restart foobar2000, then add **Channel Mixer Extended** in **Preferences > Playback > DSP Manager**. Open its configuration. Avoid stacking upmixers. Begin at low listening volume.
+Download the x86 .fb2k-component from [Beta-1 Releases](https://github.com/Ed-hdg/foobar_channel_mixer_ex/releases/tag/Beta-1). Install it using **Preferences > Components > Install**, restart foobar2000, then add **Channel Mixer Extended** in **Preferences > Playback > DSP Manager**. Open its configuration. Avoid stacking upmixers. Begin at low listening volume.
 
 ### First listening session
 
@@ -173,7 +173,7 @@ The spectral window adds buffering. Seek, track transitions and changing engines
 
 Only use a reviewed, compatible Worker. Current development dependency pins are not a public security endorsement. Do not install untrusted checkpoints. See the separate [Neural development documentation](../neural/README.md). The first public conventional DSP release need not include the Neural installer.
 
-The Engine availability indicator checks the registration, Python executable and Worker file. **Installation detected is not a successful CUDA test.** Refresh rechecks files without launching Python. Get extension... opens the project's Neural information section (requirements and availability), not the legacy installer download page. Test connection... runs both Demucs model diagnostics in a separate console using the registered Worker, when diagnose.py is installed. Stop playback, select Hybrid, apply the preset, then reopen Engine before running the test. Do not resume playback until the console is closed. A result appears in Engine after the console exits. The manager also provides a diagnostic.
+The Engine availability indicator checks the registration, Python executable and Worker file. **Installation detected is not a successful CUDA test.** Refresh rechecks files without launching Python. Get extension... opens the project's Neural information section in current source builds. The currently attached Beta-1 binary predates the repository move and may open the former repository; use the [current Neural information section](https://github.com/Ed-hdg/foobar_channel_mixer_ex#optional-neural-worker) instead. Test connection... runs both Demucs model diagnostics in a separate console using the registered Worker, when diagnose.py is installed. Stop playback, select Hybrid, apply the preset, then reopen Engine before running the test. Do not resume playback until the console is closed. A result appears in Engine after the console exits. The manager also provides a diagnostic.
 
 HTDemucs 6 stems adds guitar and piano; uncheck to use four stems (drums, bass, other, vocals). Residual represents the reconstruction remainder rather than another independent instrument model. Fixed Reference streaming uses six seconds of context and two-second hops. This is not a promise of exact end-to-end latency or glitch-free real-time playback. Worker reuse reduces some startup cost, but seek can restart it.
 
@@ -230,7 +230,7 @@ Export preset JSON saves editable mix settings, including the engine. It does no
 
 | Symptom | Check |
 |---|---|
-| Component cannot install | Confirm 32-bit foobar2000; extract the outer GitHub Actions archive first and install the .fb2k-component, not the outer ZIP. |
+| Component cannot install | Confirm 32-bit foobar2000; install the .fb2k-component from Beta-1 Releases. If using a CI artifact instead, extract its outer ZIP first. |
 | Only fronts play | Disable Native / Stereo bypass, choose Hybrid, check input layout and Solo/Mute, confirm the multichannel endpoint. If Neural failed, use Hybrid. |
 | No heights | Select 5.1.4, enable heights, install Spatial Audio Output, check Windows spatial format and speaker mapping. |
 | Weak or excessively bright heights | Check group gain and trims, height filters and extraction; do not compensate a missing output route by raising gain. |
